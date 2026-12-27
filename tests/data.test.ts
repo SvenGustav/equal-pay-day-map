@@ -51,6 +51,7 @@ describe("looking up a gap", () => {
   it("falls back to the closest year, before or after", () => {
     expect(getNearestGap("DE", 2015)).toEqual({ year: 2015, gap: 21.8 });
     expect(getNearestGap("CH", 2007)).toEqual({ year: 2008, gap: 18.4 });
+    expect(getNearestGap("HR", 2012)).toEqual({ year: 2013, gap: 7.7 }); // not 2010
     expect(getNearestGap("GB", 2024)).toEqual({ year: 2018, gap: 19.8 });
     expect(getNearestGap("GR", 2012)).toEqual({ year: 2010, gap: 15 }); // 2010 and 2014 are as close
     expect(getNearestGap("XX", 2024)).toBeNull();
