@@ -25,7 +25,13 @@ function makeColorScale() {
 
 export function EuropeMap({ selectedIso2, onSelect, year }: Props) {
   const [hover, setHover] = useState<{
-    x: number; y: number; name: string; gap: number; year: number; epd: string; days: number;
+    x: number;
+    y: number;
+    name: string;
+    gap: number;
+    year: number;
+    epd: string;
+    days: number;
   } | null>(null);
 
   const { data: geo } = useQuery({
@@ -44,8 +50,12 @@ export function EuropeMap({ selectedIso2, onSelect, year }: Props) {
   const colorScale = useMemo(makeColorScale, []);
 
   const projection = useMemo(
-    () => geoMercator().center([15, 54]).scale(620).translate([WIDTH / 2, HEIGHT / 2]),
-    []
+    () =>
+      geoMercator()
+        .center([15, 54])
+        .scale(620)
+        .translate([WIDTH / 2, HEIGHT / 2]),
+    [],
   );
   const pathGen = useMemo(() => geoPath(projection), [projection]);
 
@@ -90,7 +100,9 @@ export function EuropeMap({ selectedIso2, onSelect, year }: Props) {
                 onFocus={() => gap != null && onSelect(iso2)}
                 onMouseMove={(e) => {
                   if (gap == null) return;
-                  const rect = (e.currentTarget.ownerSVGElement as SVGSVGElement).getBoundingClientRect();
+                  const rect = (
+                    e.currentTarget.ownerSVGElement as SVGSVGElement
+                  ).getBoundingClientRect();
                   const epd = equalPayDayFromGap(gap, epdYear);
                   setHover({
                     x: e.clientX - rect.left,

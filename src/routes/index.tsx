@@ -55,10 +55,10 @@ function Index() {
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Each country is labelled with its{" "}
-            <strong className="text-foreground">Equal Pay Day</strong> — the
-            calendar date in {year + 1} by which the average woman has worked
-            enough to catch up with what the average man earned the year before.
-            Drag the slider to scrub through {MIN_YEAR}–{MAX_YEAR}.
+            <strong className="text-foreground">Equal Pay Day</strong> — the calendar date in{" "}
+            {year + 1} by which the average woman has worked enough to catch up with what the
+            average man earned the year before. Drag the slider to scrub through {MIN_YEAR}–
+            {MAX_YEAR}.
           </p>
         </div>
       </section>
@@ -92,22 +92,16 @@ function Index() {
 
       <footer className="border-t border-border">
         <div className="mx-auto max-w-7xl px-6 py-6 text-xs text-muted-foreground">
-          Data: Eurostat, unadjusted gender pay gap (TESEM180), {MIN_YEAR}–{MAX_YEAR}.
-          Negative values mean women earn slightly more on average. Countries
-          without data for the selected year are shown in gray.
+          Data: Eurostat, unadjusted gender pay gap (TESEM180), {MIN_YEAR}–{MAX_YEAR}. Negative
+          values mean women earn slightly more on average. Countries without data for the selected
+          year are shown in gray.
         </div>
       </footer>
     </main>
   );
 }
 
-function YearSlider({
-  year,
-  onChange,
-}: {
-  year: number;
-  onChange: (y: number) => void;
-}) {
+function YearSlider({ year, onChange }: { year: number; onChange: (y: number) => void }) {
   const years: number[] = [];
   for (let y = MIN_YEAR; y <= MAX_YEAR; y++) years.push(y);
 
@@ -141,7 +135,7 @@ function YearSlider({
 
       <div className="mt-2 flex justify-between text-[10px] uppercase tracking-widest text-muted-foreground">
         {years
-          .filter((y) => y % 2 === (MIN_YEAR % 2))
+          .filter((y) => y % 2 === MIN_YEAR % 2)
           .map((y) => (
             <button
               key={y}

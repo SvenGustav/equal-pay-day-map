@@ -14,12 +14,12 @@ interface BaseProps {
 function useCountryData({ selectedIso2, year }: BaseProps) {
   const country = useMemo(
     () => PAY_GAP.find((p) => p.isoA2 === selectedIso2) ?? PAY_GAP.find((p) => p.isoA2 === "DE")!,
-    [selectedIso2]
+    [selectedIso2],
   );
   const exact = getGapForYear(country.isoA2, year);
   const fallback = exact == null ? getNearestGap(country.isoA2, year) : null;
   const gap = exact ?? fallback?.gap ?? country.gap;
-  const refYear = exact != null ? year : fallback?.year ?? country.year;
+  const refYear = exact != null ? year : (fallback?.year ?? country.year);
   const epdYear = year + 1;
   const currency = COUNTRY_CURRENCY[country.isoA2] ?? { code: "EUR", symbol: "€" };
   const epd = equalPayDayFromGap(gap, epdYear);
@@ -44,7 +44,9 @@ export function CountrySummary({
 
   const progress = useMemo(() => {
     const series = HISTORICAL_GAP[country.isoA2] ?? {};
-    const years = Object.keys(series).map(Number).sort((a, b) => a - b);
+    const years = Object.keys(series)
+      .map(Number)
+      .sort((a, b) => a - b);
     if (years.length < 2) return null;
     const firstY = years[0];
     const lastY = years[years.length - 1];
@@ -92,14 +94,11 @@ export function CountrySummary({
         <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent-magenta)]">
           Equal Pay Day · {epdYear}
         </div>
-        <div className="mt-1 font-display text-5xl leading-none text-foreground">
-          {epdLong}
-        </div>
+        <div className="mt-1 font-display text-5xl leading-none text-foreground">{epdLong}</div>
         <div className="mt-2 text-sm text-muted-foreground">
-          The date in {epdYear} by which the average woman in {country.country} has
-          worked enough to match what the average man earned in {year} —{" "}
-          <span className="font-semibold text-foreground">{unpaid} days</span>{" "}
-          into the year.
+          The date in {epdYear} by which the average woman in {country.country} has worked enough to
+          match what the average man earned in {year} —{" "}
+          <span className="font-semibold text-foreground">{unpaid} days</span> into the year.
           {exact == null && (
             <span className="mt-1 block text-xs italic">
               No data for {year}; using nearest year ({refYear}).
@@ -109,16 +108,13 @@ export function CountrySummary({
 
         {progress && (
           <div className="mt-4 rounded-md bg-[var(--accent-magenta)]/10 px-3 py-2 text-sm text-foreground/85">
-            Since <span className="font-semibold">{progress.firstY}</span>, the
-            gap in {country.country} has{" "}
+            Since <span className="font-semibold">{progress.firstY}</span>, the gap in{" "}
+            {country.country} has{" "}
             {progress.gapDelta > 0 ? (
               <>
-                narrowed from{" "}
-                <span className="font-semibold">{progress.firstGap.toFixed(1)}%</span>{" "}
-                to{" "}
-                <span className="font-semibold">{progress.lastGap.toFixed(1)}%</span>
-                {" "}— Equal Pay Day moved from{" "}
-                <span className="font-semibold">{progress.firstDate}</span> to{" "}
+                narrowed from <span className="font-semibold">{progress.firstGap.toFixed(1)}%</span>{" "}
+                to <span className="font-semibold">{progress.lastGap.toFixed(1)}%</span> — Equal Pay
+                Day moved from <span className="font-semibold">{progress.firstDate}</span> to{" "}
                 <span className="font-semibold">{progress.lastDate}</span>,{" "}
                 <span className="font-semibold text-[var(--accent-magenta)]">
                   {progress.delta} days earlier
@@ -127,12 +123,9 @@ export function CountrySummary({
               </>
             ) : progress.gapDelta < 0 ? (
               <>
-                widened from{" "}
-                <span className="font-semibold">{progress.firstGap.toFixed(1)}%</span>{" "}
-                to{" "}
-                <span className="font-semibold">{progress.lastGap.toFixed(1)}%</span>
-                {" "}— Equal Pay Day shifted from{" "}
-                <span className="font-semibold">{progress.firstDate}</span> to{" "}
+                widened from <span className="font-semibold">{progress.firstGap.toFixed(1)}%</span>{" "}
+                to <span className="font-semibold">{progress.lastGap.toFixed(1)}%</span> — Equal Pay
+                Day shifted from <span className="font-semibold">{progress.firstDate}</span> to{" "}
                 <span className="font-semibold">{progress.lastDate}</span>,{" "}
                 <span className="font-semibold text-[var(--accent-magenta)]">
                   {Math.abs(progress.delta)} days later
@@ -141,8 +134,7 @@ export function CountrySummary({
               </>
             ) : (
               <>
-                stayed flat at{" "}
-                <span className="font-semibold">{progress.lastGap.toFixed(1)}%</span>
+                stayed flat at <span className="font-semibold">{progress.lastGap.toFixed(1)}%</span>
                 .
               </>
             )}
@@ -215,11 +207,7 @@ export function SalaryCalculator({
 }
 
 /** Bottom-right panel: shareable card. */
-export function ShareablePanel({
-  selectedIso2,
-  year,
-  salary,
-}: BaseProps & { salary: number }) {
+export function ShareablePanel({ selectedIso2, year, salary }: BaseProps & { salary: number }) {
   const { country, gap, refYear, currency, epdLong, unpaid } = useCountryData({
     selectedIso2,
     year,
@@ -249,9 +237,7 @@ function Stat({ label, value, accent }: { label: string; value: string; accent?:
       <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
         {label}
       </div>
-      <div
-        className={`mt-1 font-display text-2xl ${accent ? "text-[var(--accent-magenta)]" : ""}`}
-      >
+      <div className={`mt-1 font-display text-2xl ${accent ? "text-[var(--accent-magenta)]" : ""}`}>
         {value}
       </div>
     </div>

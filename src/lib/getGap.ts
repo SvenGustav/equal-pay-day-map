@@ -16,10 +16,7 @@ export function getGapForYear(iso2: string, year: number): number | null {
 }
 
 /** Latest available year ≤ requested year, for "best effort" lookups. */
-export function getNearestGap(
-  iso2: string,
-  year: number
-): { gap: number; year: number } | null {
+export function getNearestGap(iso2: string, year: number): { gap: number; year: number } | null {
   const series = HISTORICAL_GAP[iso2];
   if (!series) return null;
   const years = Object.keys(series)

@@ -23,9 +23,7 @@ export function HistoryChart({ iso2, highlightYear }: Props) {
     if (typeof gap !== "number") return null;
     const epd = equalPayDayFromGap(gap, y + 1);
     const start = new Date(y + 1, 0, 1);
-    const dayOfYear = Math.round(
-      (epd.getTime() - start.getTime()) / 86_400_000
-    );
+    const dayOfYear = Math.round((epd.getTime() - start.getTime()) / 86_400_000);
     return { year: y, gap, dayOfYear, epd };
   }).filter(Boolean) as { year: number; gap: number; dayOfYear: number; epd: Date }[];
 
@@ -42,10 +40,8 @@ export function HistoryChart({ iso2, highlightYear }: Props) {
   const maxDay = Math.max(120, ...points.map((p) => p.dayOfYear));
   const minDay = 0;
 
-  const xScale = (y: number) =>
-    PAD_L + ((y - minYear) / (maxYear - minYear)) * (W - PAD_L - PAD_R);
-  const yScale = (d: number) =>
-    PAD_T + ((d - minDay) / (maxDay - minDay)) * (H - PAD_T - PAD_B);
+  const xScale = (y: number) => PAD_L + ((y - minYear) / (maxYear - minYear)) * (W - PAD_L - PAD_R);
+  const yScale = (d: number) => PAD_T + ((d - minDay) / (maxDay - minDay)) * (H - PAD_T - PAD_B);
 
   const monthDays = [
     { d: 0, label: "Jan 1" },
@@ -167,24 +163,25 @@ export function HistoryChart({ iso2, highlightYear }: Props) {
         )}
 
         {/* In-SVG label for the active point — shows the EPD date */}
-        {active && (() => {
-          const ax = xScale(active.year);
-          const rightEdge = W - PAD_R;
-          const leftEdge = PAD_L;
-          const anchor: "start" | "middle" | "end" =
-            ax > rightEdge - 32 ? "end" : ax < leftEdge + 32 ? "start" : "middle";
-          return (
-            <text
-              x={ax}
-              y={Math.max(PAD_T + 10, yScale(active.dayOfYear) - 9)}
-              textAnchor={anchor}
-              className="font-display"
-              style={{ fontSize: 11, fill: "var(--accent-magenta)", fontWeight: 600 }}
-            >
-              {formatEPD(active.epd, { month: "short", day: "numeric" })}
-            </text>
-          );
-        })()}
+        {active &&
+          (() => {
+            const ax = xScale(active.year);
+            const rightEdge = W - PAD_R;
+            const leftEdge = PAD_L;
+            const anchor: "start" | "middle" | "end" =
+              ax > rightEdge - 32 ? "end" : ax < leftEdge + 32 ? "start" : "middle";
+            return (
+              <text
+                x={ax}
+                y={Math.max(PAD_T + 10, yScale(active.dayOfYear) - 9)}
+                textAnchor={anchor}
+                className="font-display"
+                style={{ fontSize: 11, fill: "var(--accent-magenta)", fontWeight: 600 }}
+              >
+                {formatEPD(active.epd, { month: "short", day: "numeric" })}
+              </text>
+            );
+          })()}
 
         {/* Invisible hit-test rectangles for hover */}
         {points.map((p) => (
@@ -196,9 +193,7 @@ export function HistoryChart({ iso2, highlightYear }: Props) {
             height={H - PAD_T - PAD_B}
             fill="transparent"
             onMouseEnter={() => setHoverYear(p.year)}
-            onMouseLeave={() =>
-              setHoverYear((cur) => (cur === p.year ? null : cur))
-            }
+            onMouseLeave={() => setHoverYear((cur) => (cur === p.year ? null : cur))}
             style={{ cursor: "crosshair" }}
           />
         ))}
@@ -214,13 +209,12 @@ export function HistoryChart({ iso2, highlightYear }: Props) {
               tooltip.leftPct > 75
                 ? "translate(-100%, -110%) translateX(-8px)"
                 : tooltip.leftPct < 25
-                ? "translate(0%, -110%) translateX(8px)"
-                : "translate(-50%, -110%)",
+                  ? "translate(0%, -110%) translateX(8px)"
+                  : "translate(-50%, -110%)",
           }}
         >
           <div className="font-display text-base leading-none">
-            {tooltip.date}{" "}
-            <span className="text-muted-foreground">{tooltip.year + 1}</span>
+            {tooltip.date} <span className="text-muted-foreground">{tooltip.year + 1}</span>
           </div>
           <div className="mt-1 text-xs text-muted-foreground">
             ref. {tooltip.year} · {tooltip.gap.toFixed(1)}% gap
