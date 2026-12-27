@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { HISTORICAL_GAP, HISTORICAL_YEARS } from "@/data/historicalGap";
-import { equalPayDayFromGap, formatEPD } from "@/lib/equalPayDay";
+import { daysUnpaid, equalPayDayFromGap, formatEPD } from "@/lib/equalPayDay";
 
 interface Props {
   iso2: string;
@@ -21,11 +21,13 @@ export function HistoryChart({ iso2, highlightYear }: Props) {
   const points = HISTORICAL_YEARS.map((y) => {
     const gap = series[y];
     if (typeof gap !== "number") return null;
-    const epd = equalPayDayFromGap(gap, y + 1);
-    const start = new Date(y + 1, 0, 1);
-    const dayOfYear = Math.round((epd.getTime() - start.getTime()) / 86_400_000);
-    return { year: y, gap, dayOfYear, epd };
-  }).filter(Boolean) as { year: number; gap: number; dayOfYear: number; epd: Date }[];
+    return {
+      year: y,
+      gap,
+      dayOfYear: daysUnpaid(gap, y + 1),
+      epd: equalPayDayFromGap(gap, y + 1),
+    };
+  }).filter((p) => p !== null);
 
   if (points.length === 0) {
     return (
@@ -66,7 +68,7 @@ export function HistoryChart({ iso2, highlightYear }: Props) {
   const activeIsHover = !!hover;
 
   // Hit-test column width (in viewBox units)
-  const colW = (W - PAD_L - PAD_R) / Math.max(1, points.length - 1);
+  const colW = (W - PAD_L - PAD_R) / (maxYear - minYear);
 
   // Tooltip position (in % of viewBox so it scales with svg)
   const tooltip = active

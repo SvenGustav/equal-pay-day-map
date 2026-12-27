@@ -21,6 +21,11 @@ export function ShareCard(props: Props) {
   const fmt = (n: number) =>
     new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.round(n));
 
+  const sentence =
+    props.daysUnpaid > 0
+      ? `The day in ${props.year + 1} women in ${props.country} catch up to men's ${props.year} earnings — ${props.daysUnpaid} days in, a ${props.gap.toFixed(1)}% gap.`
+      : `Women in ${props.country} earned ${props.gap < 0 ? `${Math.abs(props.gap).toFixed(1)}% more than` : "as much as"} men in ${props.year}. There is no Equal Pay Day in ${props.year + 1}.`;
+
   const handleDownload = async () => {
     if (!cardRef.current) return;
     setStatus("Rendering…");
@@ -38,15 +43,21 @@ export function ShareCard(props: Props) {
   };
 
   const handleShare = async () => {
-    const text = `Equal Pay Day ${props.year + 1} in ${props.country}: ${props.equalPayDay}. That's how far into the year women must work to match what men earned in ${props.year} (${props.daysUnpaid} days, ${props.gap.toFixed(1)}% gap).`;
-    if (navigator.share) {
-      try {
+    const text =
+      props.daysUnpaid > 0
+        ? `Equal Pay Day ${props.year + 1} in ${props.country}: ${props.equalPayDay}. That's how far into the year women must work to match what men earned in ${props.year} (${props.daysUnpaid} days, ${props.gap.toFixed(1)}% gap).`
+        : sentence;
+    try {
+      if (navigator.share) {
         await navigator.share({ title: "EU Pay Gap", text });
         setStatus("Shared ✓");
-      } catch {}
-    } else {
-      await navigator.clipboard.writeText(text);
-      setStatus("Copied ✓");
+      } else {
+        await navigator.clipboard.writeText(text);
+        setStatus("Copied ✓");
+      }
+    } catch (error) {
+      // closing the share sheet is not a failure
+      if (!(error instanceof DOMException && error.name === "AbortError")) setStatus("Failed");
     }
     setTimeout(() => setStatus(""), 2000);
   };
@@ -72,8 +83,7 @@ export function ShareCard(props: Props) {
           {props.equalPayDay}
         </div>
         <div className="mt-2 max-w-[32ch] font-display text-xl italic leading-snug text-muted-foreground">
-          The day in {props.year + 1} women in {props.country} catch up to men's {props.year}{" "}
-          earnings — {props.daysUnpaid} days in, a {props.gap.toFixed(1)}% gap.
+          {sentence}
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-4">
@@ -88,11 +98,11 @@ export function ShareCard(props: Props) {
           </div>
           <div>
             <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
-              Women lose
+              {props.annualGap < 0 ? "Women earn more by" : "Women lose"}
             </div>
             <div className="font-display text-2xl text-[var(--accent-magenta)]">
               {props.currency}
-              {fmt(props.annualGap)}
+              {fmt(Math.abs(props.annualGap))}
             </div>
           </div>
         </div>

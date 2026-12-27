@@ -94,7 +94,8 @@ function Index() {
         <div className="mx-auto max-w-7xl px-6 py-6 text-xs text-muted-foreground">
           Data: Eurostat, unadjusted gender pay gap (TESEM180), {MIN_YEAR}–{MAX_YEAR}. Negative
           values mean women earn slightly more on average. Countries without data for the selected
-          year are shown in gray.
+          year are shown in gray. Equal Pay Day is the gap as a share of the days in the year,
+          counted from 1 January.
         </div>
       </footer>
     </main>
@@ -133,14 +134,15 @@ function YearSlider({ year, onChange }: { year: number; onChange: (y: number) =>
         aria-label="Reference year"
       />
 
-      <div className="mt-2 flex justify-between text-[10px] uppercase tracking-widest text-muted-foreground">
+      <div className="relative mx-2 mt-2 h-4 text-[10px] uppercase tracking-widest text-muted-foreground">
         {years
           .filter((y) => y % 2 === MIN_YEAR % 2)
           .map((y) => (
             <button
               key={y}
               onClick={() => onChange(y)}
-              className={`tabular-nums transition-colors ${
+              style={{ left: `${((y - MIN_YEAR) / (MAX_YEAR - MIN_YEAR)) * 100}%` }}
+              className={`absolute -translate-x-1/2 tabular-nums transition-colors ${
                 y === year ? "text-[var(--accent-magenta)] font-bold" : "hover:text-foreground"
               }`}
             >

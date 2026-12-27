@@ -51,7 +51,7 @@ export const COUNTRY_CURRENCY: Record<string, { code: string; symbol: string }> 
   AL: { code: "ALL", symbol: "L" },
   AT: { code: "EUR", symbol: "€" },
   BE: { code: "EUR", symbol: "€" },
-  BG: { code: "BGN", symbol: "лв" },
+  BG: { code: "EUR", symbol: "€" },
   HR: { code: "EUR", symbol: "€" },
   CY: { code: "EUR", symbol: "€" },
   CZ: { code: "CZK", symbol: "Kč" },
