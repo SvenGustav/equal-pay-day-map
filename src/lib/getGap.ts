@@ -9,26 +9,15 @@ export const MAX_YEAR = HISTORICAL_YEARS[HISTORICAL_YEARS.length - 1];
  * (so sparse-data countries gray out, which is informative).
  */
 export function getGapForYear(iso2: string, year: number): number | null {
-  const series = HISTORICAL_GAP[iso2];
-  if (!series) return null;
-  const v = series[year];
-  return typeof v === "number" ? v : null;
+  return HISTORICAL_GAP[iso2]?.[year] ?? null;
 }
 
-/** Latest available year ≤ requested year, for "best effort" lookups. */
-export function getNearestGap(
-  iso2: string,
-  year: number
-): { gap: number; year: number } | null {
-  const series = HISTORICAL_GAP[iso2];
-  if (!series) return null;
-  const years = Object.keys(series)
-    .map(Number)
-    .sort((a, b) => a - b);
+/** The available year closest to the requested one, the earlier of two that are equally close. */
+export function getNearestGap(iso2: string, year: number): { gap: number; year: number } | null {
+  const series = HISTORICAL_GAP[iso2] ?? {};
   let best: number | null = null;
-  for (const y of years) {
-    if (y <= year) best = y;
+  for (const y of Object.keys(series).map(Number)) {
+    if (best == null || Math.abs(y - year) < Math.abs(best - year)) best = y;
   }
-  if (best == null) return null;
-  return { gap: series[best], year: best };
+  return best == null ? null : { gap: series[best], year: best };
 }

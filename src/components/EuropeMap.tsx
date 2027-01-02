@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { geoMercator, geoPath } from "d3-geo";
+import { geoMercator, geoPath, type GeoPermissibleObjects } from "d3-geo";
 import { scaleLinear } from "d3-scale";
 import europe from "@/data/europe.geojson?url";
 import { useQuery } from "@tanstack/react-query";
@@ -13,6 +13,8 @@ interface Props {
   year: number;
 }
 
+type Country = GeoPermissibleObjects & { properties: { ISO2: string } };
+
 const WIDTH = 760;
 const HEIGHT = 720;
 
@@ -25,10 +27,16 @@ function makeColorScale() {
 
 export function EuropeMap({ selectedIso2, onSelect, year }: Props) {
   const [hover, setHover] = useState<{
-    x: number; y: number; name: string; gap: number; year: number; epd: string; days: number;
+    x: number;
+    y: number;
+    name: string;
+    gap: number;
+    year: number;
+    epd: string;
+    days: number;
   } | null>(null);
 
-  const { data: geo } = useQuery({
+  const { data: geo, isError } = useQuery<{ features: Country[] }>({
     queryKey: ["europe-geo"],
     queryFn: async () => (await fetch(europe)).json(),
     staleTime: Infinity,
@@ -44,15 +52,19 @@ export function EuropeMap({ selectedIso2, onSelect, year }: Props) {
   const colorScale = useMemo(makeColorScale, []);
 
   const projection = useMemo(
-    () => geoMercator().center([15, 54]).scale(620).translate([WIDTH / 2, HEIGHT / 2]),
-    []
+    () =>
+      geoMercator()
+        .center([15, 54])
+        .scale(620)
+        .translate([WIDTH / 2, HEIGHT / 2]),
+    [],
   );
   const pathGen = useMemo(() => geoPath(projection), [projection]);
 
   if (!geo) {
     return (
       <div className="flex h-[720px] items-center justify-center text-sm text-muted-foreground">
-        Loading map…
+        {isError ? "The map could not be loaded. Try refreshing the page." : "Loading map…"}
       </div>
     );
   }
@@ -66,7 +78,7 @@ export function EuropeMap({ selectedIso2, onSelect, year }: Props) {
         aria-label={`Choropleth map of Europe showing Equal Pay Day ${epdYear} for each country, based on the ${year} gender pay gap.`}
       >
         <g>
-          {geo.features.map((f: any) => {
+          {geo.features.map((f) => {
             const iso2 = f.properties.ISO2;
             const gap = getGapForYear(iso2, year);
             const days = gap != null ? daysUnpaid(gap, epdYear) : 0;
@@ -76,7 +88,7 @@ export function EuropeMap({ selectedIso2, onSelect, year }: Props) {
             const country = nameByIso.get(iso2) ?? iso2;
             return (
               <path
-                key={f.properties.FID ?? iso2}
+                key={iso2}
                 d={d}
                 fill={fill}
                 stroke={isSelected ? "var(--accent-magenta)" : "oklch(0.97 0.005 85)"}
@@ -90,7 +102,9 @@ export function EuropeMap({ selectedIso2, onSelect, year }: Props) {
                 onFocus={() => gap != null && onSelect(iso2)}
                 onMouseMove={(e) => {
                   if (gap == null) return;
-                  const rect = (e.currentTarget.ownerSVGElement as SVGSVGElement).getBoundingClientRect();
+                  const rect = (
+                    e.currentTarget.ownerSVGElement as SVGSVGElement
+                  ).getBoundingClientRect();
                   const epd = equalPayDayFromGap(gap, epdYear);
                   setHover({
                     x: e.clientX - rect.left,
